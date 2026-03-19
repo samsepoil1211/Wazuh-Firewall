@@ -11,15 +11,6 @@ on:
         description: 'Test artifacts from a specific build run (optional, defaults to latest on base_branch)'
         required: false
         default: ''
-  pull_request:
-    paths:
-        - ".github/workflows/5_testintegration_fim-tier-0-1-lin.yml"
-        - "src/config/src/syscheck-config.c"
-        - "src/config/include/syscheck-config.h"
-        - "src/syscheckd/**"
-        - "src/Makefile"
-        - "tests/integration/conftest.py"
-        - "tests/integration/test_fim/**"
 
 # Note: Github will force this by default in June 2026, but we set it explicitly to avoid any issues with JavaScript actions in the meantime.
 env:
