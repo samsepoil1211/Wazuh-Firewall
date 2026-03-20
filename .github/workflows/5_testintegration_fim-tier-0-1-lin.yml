@@ -1,6 +1,18 @@
 name: 5.X - FIM on Linux - Integration tests - Tier 0 and 1
 
 on:
+  workflow_call:
+    inputs:
+      base_branch:
+        description: 'Base branch'
+        required: true
+        default: 'main'
+        type: string
+      build_run_id:
+        description: 'Run ID of the build workflow to download artifacts from'
+        required: false
+        default: ''
+        type: string
   workflow_dispatch:
     inputs:
       base_branch:
