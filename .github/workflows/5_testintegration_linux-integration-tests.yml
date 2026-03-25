@@ -140,6 +140,12 @@ jobs:
             python -m pytest ${{ inputs.pytest_extra_args }} ${{ inputs.pytest_tier_args }} ${{ inputs.pytest_target }} \
             --html=results.html --self-contained-html
 
+      - name: Dump wazuh-agent logs on failure
+        if: failure()
+        run: |
+          sudo journalctl -xeu wazuh-agent.service || true
+          sudo tail -n 200 /var/ossec/logs/ossec.log || true
+
       - name: Upload failed test results
         if: failure()
         uses: actions/upload-artifact@v4

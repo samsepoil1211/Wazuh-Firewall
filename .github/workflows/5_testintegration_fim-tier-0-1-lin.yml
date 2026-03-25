@@ -1,18 +1,37 @@
-name: 5.X - FIM on Linux - Integration tests - Tier 0 and 1
+name: 5.X - Linux - Integration tests (generic)
 
 on:
   workflow_call:
     inputs:
       base_branch:
-        description: 'Base branch'
         required: true
-        default: 'main'
         type: string
       build_run_id:
-        description: 'Run ID of the build workflow to download artifacts from'
         required: false
-        default: ''
         type: string
+        default: ''
+      module_name:
+        required: true
+        type: string
+      shard_name:
+        required: false
+        type: string
+        default: 'tier-0-1'
+      pytest_target:
+        required: true
+        type: string
+      pytest_extra_args:
+        required: false
+        type: string
+        default: ''
+      pytest_tier_args:
+        required: false
+        type: string
+        default: '--tier 0 --tier 1'
+      pre_install:
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       base_branch:
@@ -20,7 +39,30 @@ on:
         required: true
         default: 'main'
       build_run_id:
-        description: 'Test artifacts from a specific build run (optional, defaults to latest on base_branch)'
+        description: 'Run ID of the build workflow to download artifacts from (optional)'
+        required: false
+        default: ''
+      module_name:
+        description: 'Module name (used in artifact names)'
+        required: true
+        default: 'unknown'
+      shard_name:
+        description: 'Shard name (e.g. tier-0)'
+        required: false
+        default: 'tier-0-1'
+      pytest_target:
+        description: 'pytest target directory (e.g. test_fim/)'
+        required: true
+      pytest_extra_args:
+        description: 'Additional pytest arguments (e.g. -m linux)'
+        required: false
+        default: ''
+      pytest_tier_args:
+        description: 'Tier arguments for pytest (e.g. --tier 0 --tier 1)'
+        required: false
+        default: '--tier 0 --tier 1'
+      pre_install:
+        description: 'Shell command to run before tests (e.g. install auditd)'
         required: false
         default: ''
 
@@ -29,8 +71,8 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  test-fim:
-    name: FIM integration tests - Tier ${{ matrix.tier }}
+  run-test:
+    name: ${{ inputs.module_name }} integration tests (${{ inputs.shard_name }})
     env:
       BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
       BRANCH_BASE: ${{ github.base_ref || inputs.base_branch }}
@@ -38,13 +80,10 @@ jobs:
       PACKAGES_PATH: /tmp/packages
       AGENT_PACKAGE_REGEXP: wazuh-agent.*amd64.*\.deb
     runs-on: ubuntu-22.04
-    strategy:
-      fail-fast: false
-      matrix:
-        tier: [0, 1]
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v3
+
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
@@ -71,12 +110,9 @@ jobs:
             echo "No agent package found in ${PACKAGES_PATH}"
             exit 1
           fi
-
           sudo WAZUH_MANAGER="127.0.0.1" dpkg -i "${PACKAGE_PATH}" || sudo apt-get install -f -y
-
           sudo /var/ossec/bin/wazuh-control start
 
-      # Download and install integration tests framework.
       - name: Download and install integration tests framework
         run: |
           VERSION="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' VERSION.json)"
@@ -92,21 +128,28 @@ jobs:
           git clone -b ${QA_BRANCH} --single-branch https://github.com/wazuh/qa-integration-framework.git
           sudo pip install qa-integration-framework/
           sudo rm -rf qa-integration-framework/
-      # Install audit required by FIM
-      - name: Install audit
-        run: |
-          sudo apt-get update
-          sudo apt-get install auditd -y
-      # Run fim integration tests.
-      - name: Run fim integration tests
+
+      - name: Run pre-install steps
+        if: inputs.pre_install != ''
+        run: ${{ inputs.pre_install }}
+
+      - name: Run ${{ inputs.module_name }} integration tests
         run: |
           cd tests/integration
-          sudo GITHUB_SHA="${{ github.sha }}" GITHUB_REF_NAME="${BRANCH_NAME}" python -m pytest --tier ${{ matrix.tier }} test_fim/ --html=results.html --self-contained-html
-      # Upload the tests result html as an artifact
+          sudo GITHUB_SHA="${{ github.sha }}" GITHUB_REF_NAME="${BRANCH_NAME}" \
+            python -m pytest ${{ inputs.pytest_extra_args }} ${{ inputs.pytest_tier_args }} ${{ inputs.pytest_target }} \
+            --html=results.html --self-contained-html
+
+      - name: Dump wazuh-agent logs on failure
+        if: failure()
+        run: |
+          sudo journalctl -xeu wazuh-agent.service || true
+          sudo tail -n 200 /var/ossec/logs/ossec.log || true
+
       - name: Upload failed test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: fim-tier-${{ matrix.tier }}-lin-test-results-${{ github.run_id }}
+          name: ${{ inputs.module_name }}-lin-${{ inputs.shard_name }}-test-results-${{ github.run_id }}
           path: ./tests/integration/results.html
           retention-days: 7
