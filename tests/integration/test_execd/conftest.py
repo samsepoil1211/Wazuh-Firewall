@@ -3,6 +3,7 @@
 # This program is free software; you can redistribute it and/or modify it under the terms of GPLv2
 import pytest
 import time
+import sys
 
 from wazuh_testing.constants.paths.configurations import AR_CONF, WAZUH_CONF_PATH
 from wazuh_testing.constants.paths.logs import WAZUH_LOG_PATH

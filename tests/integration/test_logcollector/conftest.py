@@ -4,6 +4,7 @@ copyright: Copyright (C) 2015-2024, Wazuh Inc.
            This program is free software; you can redistribute it and/or modify it under the terms of GPLv2
 '''
 import pytest
+import sys
 
 from os.path import join as path_join
 
