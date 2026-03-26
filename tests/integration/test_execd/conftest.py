@@ -4,7 +4,7 @@
 import pytest
 import time
 
-from wazuh_testing.constants.paths.configurations import AR_CONF WAZUH_CONF_PATH
+from wazuh_testing.constants.paths.configurations import AR_CONF, WAZUH_CONF_PATH
 from wazuh_testing.constants.paths.logs import WAZUH_LOG_PATH
 from wazuh_testing.modules.agentd.patterns import AGENTD_CONNECTED_TO_SERVER
 from wazuh_testing.modules.execd.patterns import EXECD_RECEIVED_MESSAGE
