@@ -4,6 +4,7 @@
       "name": "agentd",
       "pytest_target": "test_agentd/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -20,6 +21,7 @@
       "name": "enrollment",
       "pytest_target": "test_enrollment/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -37,6 +39,7 @@
       "name": "execd",
       "pytest_target": "test_execd/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -52,6 +55,7 @@
       "name": "fim",
       "pytest_target": "test_fim/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "pre_install": "sudo apt-get update && sudo apt-get install auditd -y",
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
@@ -68,6 +72,7 @@
       "name": "github",
       "pytest_target": "test_github/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -83,6 +88,7 @@
       "name": "logcollector",
       "pytest_target": "test_logcollector/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -98,6 +104,7 @@
       "name": "office365",
       "pytest_target": "test_office365/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -113,6 +120,7 @@
       "name": "sca",
       "pytest_target": "test_sca/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",
@@ -128,6 +136,7 @@
       "name": "syscollector",
       "pytest_target": "test_syscollector/",
       "tiers": ["0", "1"],
+      "timeout_minutes": 120,
       "paths": [
         ".github/workflows/5_testintegration_linux-integration-tests.yml",
         ".github/test_modules_linux.json",

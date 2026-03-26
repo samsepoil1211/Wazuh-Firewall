@@ -32,6 +32,10 @@ on:
         required: false
         type: string
         default: ''
+      timeout_minutes:
+        required: false
+        type: number
+        default: 120
   workflow_dispatch:
     inputs:
       base_branch:
@@ -72,6 +76,7 @@ env:
 
 jobs:
   run-test:
+    timeout-minutes: ${{ inputs.timeout_minutes || 120 }}
     name: ${{ inputs.module_name }} integration tests (${{ inputs.shard_name }})
     env:
       BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
@@ -129,6 +134,35 @@ jobs:
             /<syscheck>/ { in_block=1; print; next }
             /<\/syscheck>/ && in_block { in_block=0; print "    <disabled>yes</disabled>"; print; next }
             in_block { next }
+            { print }
+          ' /var/ossec/etc/ossec.conf > /tmp/ossec.conf.fixed && sudo mv /tmp/ossec.conf.fixed /var/ossec/etc/ossec.conf
+
+          sudo awk '
+            /<sca>/ { in_block=1; next }
+            /<\/sca>/ && in_block { in_block=0; next }
+            in_block { next }
+            { print }
+          ' /var/ossec/etc/ossec.conf > /tmp/ossec.conf.fixed && sudo mv /tmp/ossec.conf.fixed /var/ossec/etc/ossec.conf
+
+          sudo awk '
+            /<wodle name="syscollector">/ { in_block=1; next }
+            /<\/wodle>/ && in_block { in_block=0; next }
+            in_block { next }
+            { print }
+          ' /var/ossec/etc/ossec.conf > /tmp/ossec.conf.fixed && sudo mv /tmp/ossec.conf.fixed /var/ossec/etc/ossec.conf
+
+          sudo awk '
+            /<localfile>/ { in_block=1; buf=""; next }
+            /<\/localfile>/ && in_block {
+              in_block=0
+              if (buf !~ /journald/ && buf !~ /active-responses\.log/ && buf !~ /\/var\/log\/dpkg\.log/) {
+                print "<localfile>"
+                printf "%s", buf
+                print "  </localfile>"
+              }
+              next
+            }
+            in_block { buf = buf $0 "\n"; next }
             { print }
           ' /var/ossec/etc/ossec.conf > /tmp/ossec.conf.fixed && sudo mv /tmp/ossec.conf.fixed /var/ossec/etc/ossec.conf
 
