@@ -7,6 +7,7 @@ import pytest
 import os
 import sys
 
+from wazuh_testing.constants.platforms import WINDOWS
 from wazuh_testing.constants.daemons import AGENT_DAEMON
 from wazuh_testing.constants.paths.configurations import WAZUH_CLIENT_KEYS_PATH, DEFAULT_AUTHD_PASS_PATH, WAZUH_CONF_PATH
 from wazuh_testing.tools.simulators.authd_simulator import AuthdSimulator

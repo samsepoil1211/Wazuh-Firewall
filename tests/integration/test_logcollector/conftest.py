@@ -8,6 +8,7 @@ import sys
 
 from os.path import join as path_join
 
+from wazuh_testing.constants.platforms import WINDOWS
 from wazuh_testing.constants.paths.logs import WAZUH_LOG_PATH
 from wazuh_testing.constants.paths import WAZUH_PATH
 from wazuh_testing.constants.paths.configurations import WAZUH_CONF_PATH

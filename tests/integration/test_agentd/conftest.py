@@ -7,6 +7,7 @@ import pytest
 import time
 import sys
 
+from wazuh_testing.constants.platforms import WINDOWS
 from wazuh_testing.constants.paths.variables import AGENTD_STATE
 from wazuh_testing.constants.paths.configurations import WAZUH_CLIENT_KEYS_PATH, WAZUH_CONF_PATH
 from wazuh_testing.utils.client_keys import add_client_keys_entry
