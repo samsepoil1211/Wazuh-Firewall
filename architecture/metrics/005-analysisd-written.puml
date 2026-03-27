@@ -22,12 +22,7 @@
     analysisd -> analysisd: Decode event
     analysisd -> analysisd: Process event
     analysisd -> state: processed++
-    alt Is Firewall event
-        analysisd -> analysisd: Enque event in log firewall queue
-        analysisd -> analysisd: Dequeue event from log firewall queue
-        analysisd -> analysisd: Write firewall log
-        analysisd -> state: written->firewall++
-    else Stats configured AND Is right time
+    alt Stats configured AND Is right time
         analysisd -> analysisd: Enque event in log stats queue
         analysisd -> analysisd: Dequeue event from log stats queue
         analysisd -> analysisd: Write stats log
